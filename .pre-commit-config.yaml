@@ -1,0 +1,85 @@
+# Pre-commit hooks configuration
+# Install: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
+#
+# Windows Notes:
+# - If you encounter "/bin/bash not found" errors:
+#   - Ensure Git Bash is installed and in PATH
+#   - Run: git config --global core.autocrlf true
+#   - Reinstall hooks: pre-commit uninstall && pre-commit install
+#   - Or use: SKIP=shfmt git commit (to skip problematic hooks)
+# - If yamllint fails with UnicodeDecodeError:
+#   - Set environment variable: set PYTHONIOENCODING=utf-8 (PowerShell)
+#   - Or: export PYTHONIOENCODING=utf-8 (Git Bash)
+#   - This ensures UTF-8 files are read correctly on Windows
+
+repos:
+  # General file checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--unsafe]  # Allow custom YAML tags
+      - id: check-json
+      - id: check-added-large-files
+        args: [--maxkb=10240]  # 10MB limit
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  # Shell script linting
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.9.0.6
+    hooks:
+      - id: shellcheck
+        args: ['--exclude=SC1091']  # Allow sourcing files that may not exist
+
+  # YAML linting
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.33.0
+    hooks:
+      - id: yamllint
+        args: ['-c', '.yamllint']
+        # Exclude release.yml on Windows due to UTF-8 emoji encoding issues
+        # CI runs on Linux where this works correctly
+        exclude: ^\.github/workflows/release\.yml$
+
+  # Markdown linting
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.38.0
+    hooks:
+      - id: markdownlint
+        args: [--fix, --config, .markdownlint.json]
+
+  # Secret scanning with gitleaks
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.0
+    hooks:
+      - id: gitleaks
+        args: [--no-banner, --verbose]
+
+  # Additional security checks (optional - requires baseline file)
+  # Uncomment after creating .secrets.baseline with:
+  #   detect-secrets scan > .secrets.baseline
+  # - repo: https://github.com/Yelp/detect-secrets
+  #   rev: v1.4.0
+  #   hooks:
+  #     - id: detect-secrets
+  #       args: [--baseline, .secrets.baseline]
+  #       exclude: package.lock.json
+
+  # Shell script formatting (shfmt) - using alternative repo
+  # Note: shfmt has issues on Windows with /bin/bash - disabled by default
+  # Enable by uncommenting and using: SKIP=shfmt git commit to skip if needed
+  # - repo: https://github.com/scop/pre-commit-shfmt
+  #   rev: main
+  #   hooks:
+  #     - id: shfmt
+  #       args: [-w, -i, '2', -ci, -sr]
