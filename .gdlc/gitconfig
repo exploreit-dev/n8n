@@ -1,0 +1,97 @@
+# Durable GDLC Git Configuration — exploreit-dev (Org-Scoped Private Estate Default)
+# Spec: program.git_lifecycle/specs/SPEC-durable-git-config.md (Hardened v2)
+# Posture: Private-only estate; credentials strictly forbidden in tracked config.
+# Wired into local .git/config via: just git-config-apply
+
+[core]
+	# Hard-enforced cross-platform & crash-safety invariants (Check #15)
+	autocrlf = false
+	eol = lf
+	safecrlf = warn
+	longpaths = true
+	protectNTFS = true
+	fsync = committed
+	fsyncMethod = batch
+	untrackedCache = true
+
+[transfer]
+	# Deep structural & exploit firewall on every object transfer (Git Primitive D3)
+	fsckObjects = true
+[fetch]
+	fsckObjects = true
+	prune = true
+	pruneTags = true
+	writeCommitGraph = true
+[receive]
+	fsckObjects = true
+	denyNonFastForwards = true
+	denyDeletes = true
+
+[protocol]
+	version = 2
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = false
+
+[push]
+	autoSetupRemote = true
+	default = simple
+
+[merge]
+	# diff3 is universally safe across Git <2.35 and >=2.35 (upgrade locally to zdiff3 on Git >= 2.35)
+	conflictStyle = diff3
+
+[rerere]
+	enabled = true
+	autoUpdate = true
+
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = zebra
+	renames = copies
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = version:refname
+
+[blame]
+	ignoreRevsFile = .git-blame-ignore-revs
+
+[log]
+	mailmap = true
+
+[gc]
+	cruftPacks = true
+	reflogExpire = 90 days
+	reflogExpireUnreachable = 30 days
+
+[repack]
+	writeBitmaps = true
+
+[maintenance]
+	auto = true
+	strategy = incremental
+
+[status]
+	submoduleSummary = true
+
+[gpg "ssh"]
+	allowedSignersFile = .gdlc/allowed_signers
+# Activate per-workstation SSH signing (requires Git >= 2.34 / GDLC floor 2.45.0):
+#   just ssh-sign-enable ~/.ssh/id_ed25519.pub
+# (sets local gpg.format=ssh, user.signingkey, commit.gpgsign=true, tag.gpgsign=true)
+
+[user]
+	# Org-scoped noreply default (tenant may override locally in .git/config)
+	email = exploreit-dev@users.noreply.github.com
+# Activate per-workstation SSH signing via: just ssh-sign-enable ~/.ssh/id_ed25519.pub

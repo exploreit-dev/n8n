@@ -1,0 +1,35 @@
+# GDLC Defense-in-Depth Main Branch Guard (Feature F4 — Cost-Optimized Manual Dispatch)
+# Primary enforcement runs at $0 cost locally via .gdlc/pre-commit-local-ci.yaml + .gdlc/gitconfig.
+# Remote GitHub Actions runs strictly on manual workflow_dispatch to prevent automated billing burn.
+name: GDLC Main Branch Guard
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: "Optional base branch for diff-risk check (leave empty to skip diff-risk)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  gdlc-main-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet "PyYAML==6.0.2"
+      - name: Run GDLC Local CI Agent (full-tree 22 checks)
+        run: python3 .gdlc/local_ci_agent.py --no-write-receipt
+      - name: Run GDLC Diff-Risk & CODEOWNERS Gate
+        if: inputs.base_ref != ''
+        env:
+          BASE_REF: ${{ inputs.base_ref }}
+        run: python3 .gdlc/diff_risk_gate.py --base "origin/${BASE_REF}"

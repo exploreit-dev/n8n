@@ -1,0 +1,93 @@
+{
+  "formula": "mol-program-delivery",
+  "description": "Pour PROGRAM-contract delivery work (v2): bind contract SoT -> deliver items -> verify test pyramid & clean env (WS1/WS2) -> review & security gate (WS5) -> optional Article V sunset rigor -> merge-complete closure (worktree, branch, and ephemeral container teardown).",
+  "version": 2,
+  "type": "workflow",
+  "phase": "liquid",
+  "pour": true,
+  "intent": "program_contract_delivery",
+  "vars": {
+    "title": {
+      "description": "Short delivery title",
+      "required": true
+    },
+    "program_id": {
+      "description": "PROGRAM id from PROGRAM.md or _projects/PROGRAM_REGISTER.md (e.g. PROG-GIT-LIFECYCLE-v2)",
+      "required": true
+    },
+    "contract_path": {
+      "description": "Vault-relative path to the PROGRAM contract file that supplies checklist items",
+      "required": true
+    },
+    "is_enhancement": {
+      "description": "true when the work enhances/replaces templates or contracts and needs Article V sunset rigor",
+      "default": "false",
+      "type": "bool",
+      "enum": ["true", "false"]
+    },
+    "review_by": {
+      "description": "ISO review-by horizon (required when is_enhancement=true)",
+      "default": ""
+    },
+    "feature_branch": {
+      "description": "Feature branch name for merge-complete cleanup",
+      "default": ""
+    }
+  },
+  "steps": [
+    {
+      "id": "bind-contract",
+      "title": "Bind PROGRAM contract checklist: {{title}}",
+      "type": "task",
+      "priority": 2,
+      "labels": ["program-delivery", "contract-bind"],
+      "description": "## PROGRAM checklist (SoT — fail-closed)\n- program_id: {{program_id}}\n- contract_path: {{contract_path}}\n- Open the contract (+ GATE_MATRIX / WBS companions) and copy each delivery item below.\n- checklist:\n  - [ ] <paste contract item 1>\n  - [ ] <paste contract item 2>\n\n## Authority\n- Register: `_projects/PROGRAM_REGISTER.md`\n- Packs: `_workspace_distribution/programs/`\n- Templates: `.gdlc/bd-templates.json` (schema `gh.gdlc_bd_templates.v1.2`)\n- Runbook: `_runbooks/bd-program-contract-delivery.md`\n\nRefuse delivery close if program_id or contract_path is missing, or if acceptance is only vague prose TODOs."
+    },
+    {
+      "id": "deliver-items",
+      "title": "Deliver contract checklist items: {{title}}",
+      "type": "task",
+      "priority": 2,
+      "labels": ["program-delivery"],
+      "needs": ["bind-contract"],
+      "description": "## Execute against bound contract\n- program_id: {{program_id}}\n- contract_path: {{contract_path}}\n- For each checklist item: implement, bind `BD-Task` commit trailer via `just commit-gdlc`, and attach evidence path.\n\n## Evidence\n- verifier_or_evidence_path:"
+    },
+    {
+      "id": "verify-test-env",
+      "title": "Verify test pyramid & clean environment (WS1/WS2): {{title}}",
+      "type": "task",
+      "priority": 2,
+      "labels": ["program-delivery", "test-gap", "env-parity"],
+      "needs": ["deliver-items"],
+      "description": "## Test Pyramid & Clean Environment Gate (WS1 + WS2)\n- [ ] Unit/integration/contract tests PASS\n- [ ] Coverage floor & diff-coverage met (zero unquarantined flakes)\n- [ ] Verified in clean or pinned environment meeting `git_min_runtime_version`\n\n## Evidence\n- test_command_and_summary:\n- env_runtime_versions:"
+    },
+    {
+      "id": "review-security-gate",
+      "title": "Review & security attestation gate (WS5): {{title}}",
+      "type": "task",
+      "priority": 1,
+      "labels": ["program-delivery", "security-gate", "review"],
+      "needs": ["verify-test-env"],
+      "description": "## Review & Security Gate (WS5 — fail-closed)\n- [ ] 19/19 local CI checks PASS (`just ci-attest` full-tree)\n- [ ] Secret scan / SAST / SCA clean (or active `risk_waiver` with `review_by`)\n- [ ] CODEOWNERS & independent reviewer (!= author) sign-off recorded (`just review-risk`)\n- [ ] Commit attestation attached under `refs/notes/gdlc` & `refs/notes/gdlc-review`\n\n## Evidence\n- refs_notes_gdlc_receipt_sha256:\n- reviewer_or_chair_signoff:"
+    },
+    {
+      "id": "sunset-rigor",
+      "title": "Article V sunset rigor (enhancement): {{title}}",
+      "type": "task",
+      "priority": 2,
+      "labels": ["enhancement", "sunset-rigor"],
+      "needs": ["review-security-gate"],
+      "condition": "{{is_enhancement}} == true",
+      "description": "## Sunset rigor (bind existing law — do not invent parallel rules)\n- review_by: {{review_by}}\n- Authority: law-spec AGENTS.md Article V; GDLC ADR-0005; Check `sunset_anti_resurrection` / `.gdlc/sunset-ledger.json` when present.\n\n## Checklist\n- [ ] review_by horizon set (ISO date; silence sunsets)\n- [ ] no resurrection of retired surfaces / sunset-ledger paths\n- [ ] renewal or sunset decision named for when horizon is reached\n- [ ] cited existing sunset ADR/SOP path (no parallel law)\n\nFail-closed: missing review_by, or reintroduction of a retired surface without accepted renewal -> do not close."
+    },
+    {
+      "id": "merge-closure",
+      "title": "Merge-complete closure (worktree + branch + env teardown): {{title}}",
+      "type": "chore",
+      "priority": 2,
+      "labels": ["merge-closure", "hygiene"],
+      "needs": ["review-security-gate", "sunset-rigor"],
+      "description": "## Merge-complete closure (required)\n- feature_branch: {{feature_branch}}\n- program_id: {{program_id}}\n\n### Steps\n1. Confirm PR merged on base.\n2. `git worktree list` -> remove related linked worktrees (`git worktree remove <path>`; or pdm-liz reclaim when mutation_gate binds). Never `--force`.\n3. Verify ephemeral test containers & volumes are torn down (`residual_containers: none`, `residual_volumes: none`).\n4. Switch off the feature branch; `git branch -d {{feature_branch}}` (`-D` only with operator authority).\n5. Remote cleanup if policy allows: `git push origin --delete {{feature_branch}}` — never force-push; never `--no-verify`.\n6. Record commands + residual worktrees/containers on close.\n\n### Forbidden\n- force-push\n- hook skip\n- leaving linked worktrees or ephemeral containers for merged feature branches\n\nAuthority: pdm-liz reclaim conventions + conservative git policy."
+    }
+  ]
+}

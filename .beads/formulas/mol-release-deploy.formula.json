@@ -1,0 +1,81 @@
+{
+  "formula": "mol-release-deploy",
+  "description": "Pour post-merge WS3 release & deployment delivery: build immutable artifact + SBOM -> deploy staging -> post-deploy smoke/healthcheck -> promote production -> optional rollback incident.",
+  "version": 1,
+  "type": "workflow",
+  "phase": "liquid",
+  "pour": true,
+  "intent": "release_deploy_verification",
+  "vars": {
+    "title": {
+      "description": "Release title",
+      "required": true
+    },
+    "release_version": {
+      "description": "Semver or calver release version",
+      "required": true
+    },
+    "artifact_ref": {
+      "description": "OCI digest, wheel/binary SHA-256, or git tag/bundle ref",
+      "required": true
+    },
+    "program_id": {
+      "description": "PROGRAM id from PROGRAM.md or _projects/PROGRAM_REGISTER.md",
+      "default": "PROG-GIT-LIFECYCLE-v2"
+    },
+    "rollback_triggered": {
+      "description": "true when post-deploy verification fails and rollback is executed",
+      "default": "false",
+      "type": "bool",
+      "enum": ["true", "false"]
+    }
+  },
+  "steps": [
+    {
+      "id": "build-sbom",
+      "title": "Build immutable artifact, SBOM & attestation: {{title}} ({{release_version}})",
+      "type": "task",
+      "priority": 1,
+      "labels": ["release-deploy", "ws3-pipeline", "sbom"],
+      "description": "## Artifact & Supply-Chain Provenance (WS3/WS5)\n- release_version: {{release_version}}\n- artifact_ref: {{artifact_ref}}\n- program_id: {{program_id}}\n- [ ] Immutable artifact built from clean commit SHA\n- [ ] SBOM (CycloneDX/SPDX) & checksum/signature generated\n- [ ] Container/dependency CVE scan clean or waived\n\n## Evidence\n- artifact_digest:\n- sbom_path:"
+    },
+    {
+      "id": "deploy-stage",
+      "title": "Deploy to clean staging environment: {{title}} ({{release_version}})",
+      "type": "task",
+      "priority": 1,
+      "labels": ["release-deploy", "ws2-env", "ws3-pipeline"],
+      "needs": ["build-sbom"],
+      "description": "## Staging Deployment\n- [ ] Deployed immutable artifact `{{artifact_ref}}` to staging\n- [ ] Previous known-good rollback target recorded\n\n## Evidence\n- staging_endpoint:\n- rollback_target:"
+    },
+    {
+      "id": "post-deploy-smoke",
+      "title": "Post-deploy smoke & SLO verification: {{title}} ({{release_version}})",
+      "type": "task",
+      "priority": 1,
+      "labels": ["release-deploy", "ws1-test", "ws3-pipeline"],
+      "needs": ["deploy-stage"],
+      "description": "## Post-Deploy Verification (fail-closed)\n- [ ] Healthchecks & readiness probes PASS\n- [ ] Synthetic smoke/E2E assertions against deployed artifact PASS\n- [ ] No error-rate or latency SLO regression\n\n## Evidence\n- smoke_receipt_path:"
+    },
+    {
+      "id": "promote-prod",
+      "title": "Promote release to production & record receipt: {{title}} ({{release_version}})",
+      "type": "task",
+      "priority": 1,
+      "labels": ["release-deploy", "ws3-pipeline"],
+      "needs": ["post-deploy-smoke"],
+      "condition": "{{rollback_triggered}} == false",
+      "description": "## Production Promotion\n- [ ] Operator approval recorded\n- [ ] Promoted `{{artifact_ref}}` to production\n- [ ] Production healthcheck & `refs/notes/gdlc` release attestation recorded"
+    },
+    {
+      "id": "rollback-incident",
+      "title": "Execute rollback & file post-incident defect: {{title}} ({{release_version}})",
+      "type": "bug",
+      "priority": 0,
+      "labels": ["release-deploy", "rollback", "incident"],
+      "needs": ["post-deploy-smoke"],
+      "condition": "{{rollback_triggered}} == true",
+      "description": "## Rollback Execution & Recovery\n- [ ] Reverted to recorded `rollback_target`\n- [ ] Verified service health restored\n- [ ] Filed root-cause `bug` / `test_coverage_debt` bead so regression is permanently covered"
+    }
+  ]
+}

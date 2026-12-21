@@ -1,0 +1,8 @@
+{
+  "status": "unsettled",
+  "witness": null,
+  "initialized_by": "pdm-liz 0.1.0 goal-init",
+  "initialized_at": "2026-12-21T23:02:27Z",
+  "settles_goal": false,
+  "closes_goal": false
+}

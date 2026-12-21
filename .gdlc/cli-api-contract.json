@@ -1,0 +1,33 @@
+{
+  "schema": "gh.gdlc_cli_api_contract.v1",
+  "spec_ref": "SPEC-GDLC-DAY0-PRODUCT-WATERMARKS-v1",
+  "repo": "exploreit-dev/n8n",
+  "api_surface_pointer": "docs/api/RUNTIME_API_SURFACE.md",
+  "agent_index_pointer": "llms.txt",
+  "cli_contract": {
+    "required_flags": ["--help", "--version", "--json"],
+    "writer_default_dry_run": true,
+    "stdout_stream": "machine_json",
+    "stderr_stream": "human_diagnostics",
+    "exit_codes": {
+      "0": "success",
+      "1": "general_runtime_error",
+      "2": "usage_config_or_gate_failure",
+      "3": "auth_or_authorization_error",
+      "4": "resource_not_found",
+      "5": "integrity_or_provenance_failure"
+    }
+  },
+  "http_api_contract": {
+    "openapi_version": "3.1.0",
+    "error_format": "RFC 9457 application/problem+json",
+    "health_probes": ["/healthz", "/readyz"],
+    "telemetry_propagation": "W3C traceparent (OpenTelemetry)",
+    "deprecation_headers": "RFC 8594 Deprecation + Sunset"
+  },
+  "packaging_and_supply_chain": {
+    "versioning": "SemVer 2.0.0",
+    "sbom_standard": "OWASP CycloneDX v1.5/v1.6 JSON",
+    "provenance_target": "SLSA v1.0 Build L2-L3 (Sigstore/Cosign)"
+  }
+}

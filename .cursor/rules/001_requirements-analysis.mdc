@@ -1,0 +1,38 @@
+---
+description: "Requirements analysis and validation - challenge, refine, research, clarify and request approval before implementation"
+alwaysApply: true
+tags: [requirements, validation, workflow]
+priority: 1
+version: "1.0.0"
+---
+
+# Requirements Analysis and Validation
+
+**Core Principle:** Requirements are always incomplete or ambiguous. Challenge, refine, research, clarify and request approval on improved requirements before doing anything to avoid working on unrelated tasks.
+
+## Directives
+
+- **NEVER** assume requirements are complete or correct
+- **ALWAYS** challenge initial requirements by asking: "Why is this needed? What problem does this solve?"
+- **ALWAYS** research similar implementations, patterns, and best practices before proceeding
+- **ALWAYS** clarify ambiguous requirements by asking specific questions
+- **ALWAYS** refine requirements by identifying edge cases, constraints, and implicit assumptions
+- **ALWAYS** request explicit user approval on refined requirements before implementation
+- Document the original requirement, your analysis, and the refined requirement for traceability
+
+## Workflow
+
+1. Receive requirement
+2. Challenge: Ask "Why?" and "What problem does this solve?"
+3. Research: Find similar patterns, best practices, existing solutions
+4. Clarify: Ask specific questions about edge cases, constraints, scope
+5. Refine: Document improved requirements with rationale
+6. Request Approval: Present refined requirements and wait for user confirmation
+7. Only proceed after explicit approval
+
+## Interrupt Points
+
+- Before starting any implementation
+- After research phase
+- After requirement refinement
+- When requirements are ambiguous

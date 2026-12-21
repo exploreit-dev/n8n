@@ -1,0 +1,4 @@
+# GDLC SSH Allowed Signers — exploreit-dev (Org-Scoped Private Estate)
+# Format: <principal-email> namespaces="git" <ssh-ed25519-public-key>
+# Populate via: just ssh-sign-enable ~/.ssh/id_ed25519.pub
+# Verify commits via: just verify-signatures

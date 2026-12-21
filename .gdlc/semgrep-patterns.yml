@@ -1,0 +1,25 @@
+# GDLC Executable Code-Pattern & Architectural-Fitness Rules (WS4 / WS5)
+# Run via: semgrep --config .gdlc/semgrep-patterns.yml --error .
+rules:
+  - id: gdlc-no-python-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "Avoid subprocess(..., shell=True); pass explicit argument lists to prevent command injection."
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+
+  - id: gdlc-no-python-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: "Avoid dynamic eval()/exec(); use ast.literal_eval or explicit dispatch."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: gdlc-no-dockerfile-latest-tag
+    languages: [dockerfile]
+    severity: ERROR
+    message: "Pin container base images to explicit semver tags or digests; never use :latest."
+    pattern: FROM $IMG:latest

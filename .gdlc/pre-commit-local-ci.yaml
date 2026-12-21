@@ -1,0 +1,33 @@
+# Feature F4: GDLC Local Pre-Commit & Pre-Push CI / Security / Review configuration (pdm.bootstrap_project.v1)
+# Executes deterministic CI, security, main-branch protection, and diff-risk gates locally at zero cloud CI cost.
+repos:
+  - repo: local
+    hooks:
+      - id: gdlc-protect-main-branch
+        name: GDLC Defense-in-Depth Main Branch Protection Gate
+        entry: python .gdlc/local_ci_agent.py --protect-main
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit, pre-push]
+      - id: gdlc-local-ci
+        name: GDLC Local Pre-Commit CI Agent (22 checks)
+        entry: python .gdlc/local_ci_agent.py --staged-only --no-write-receipt
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: gdlc-pre-push-fsck
+        name: GDLC Pre-Push Git Connectivity Integrity Check
+        entry: git fsck --connectivity-only --no-progress
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: gdlc-pre-push-diff-risk
+        name: GDLC Pre-Push Diff-Risk & CODEOWNERS Review Gate
+        entry: python .gdlc/diff_risk_gate.py --base origin/main
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

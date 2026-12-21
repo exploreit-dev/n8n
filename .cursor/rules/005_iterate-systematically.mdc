@@ -1,0 +1,50 @@
+---
+description: "Iterate systematically using scientific method - Hypothesis → Test → Analyze → Iterate with user verification"
+alwaysApply: true
+tags: [iteration, scientific-method, feedback]
+priority: 5
+version: "1.0.0"
+---
+
+# Iterate Systematically Using Scientific Method
+
+**Core Principle:** Use scientific method for feedback cycles: Hypothesis → Test → Analyze → Iterate. Verify direction with user on each iteration.
+
+## Directives
+
+- **ALWAYS** follow scientific method: Hypothesis → Test → Analyze → Iterate
+- Form clear, testable hypotheses before implementation
+- Test hypotheses with measurable outcomes
+- Analyze results objectively (data-driven, not assumptions)
+- Verify direction with user after each iteration cycle
+- Document hypothesis, test plan, results, and next steps
+- Be ready to pivot based on results or user feedback
+- Keep iterations small and focused
+- Never proceed to next iteration without user confirmation
+
+## Workflow
+
+1. Form Hypothesis: "This change will achieve X because Y"
+2. Create Test Plan: "I will test by doing Z and expect W outcome"
+3. Implement minimal change to test hypothesis
+4. Execute tests and gather data
+5. Analyze Results: Compare actual vs expected, identify deviations
+6. Present Results to User: "Results: [data]. Hypothesis: [validated/invalidated]. Next: [proposal]"
+7. Wait for user feedback: Iterate? Pivot? Approve?
+8. Repeat cycle with refined hypothesis
+
+## Scientific Method Steps
+
+- **Observation:** Gather facts and data about current state
+- **Hypothesis:** Form testable prediction about what will happen
+- **Experiment:** Implement minimal change to test hypothesis
+- **Analysis:** Compare actual results to expected results
+- **Conclusion:** Validate or invalidate hypothesis, document learnings
+- **Iteration:** Refine hypothesis based on results, repeat cycle
+
+## Interrupt Points
+
+- After forming hypothesis (before implementation)
+- After test execution (present results)
+- After analysis (before next iteration)
+- When results deviate from hypothesis

@@ -1,0 +1,12 @@
+# n8n
+
+> Managed tenant repository (`exploreit-dev/n8n`) bootstrapped via `pdm-liz` (`Feature F4`).
+> Human-authored orientation prose outside the autogen fence is preserved permanently.
+
+## Start here
+
+- [README.md](README.md): overview and quickstart
+- [AGENTS.md](AGENTS.md): agent operating rules and approval boundaries
+- [justfile](justfile): tenant-local lifecycle controls (`just --list`)
+- [docs/api/RUNTIME_API_SURFACE.md](docs/api/RUNTIME_API_SURFACE.md): runtime API/CLI surface
+- [docs/sdd/bd-work-management.md](docs/sdd/bd-work-management.md): `bd` (`.beads/`) work management

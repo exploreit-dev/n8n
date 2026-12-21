@@ -1,0 +1,26 @@
+{
+  "schema": "gh.gdlc_agent_context.v1",
+  "repo": "exploreit-dev/n8n",
+  "canonical_instruction_surfaces": [
+    "AGENTS.md",
+    "llms.txt",
+    ".cursor/rules/README.md",
+    ".agents/skills/gdlc-lifecycle/SKILL.md"
+  ],
+  "shared_tooling_manifests": {
+    "mcp_manifest": ".gdlc/mcp-manifest.json",
+    "code_patterns": ".gdlc/semgrep-patterns.yml",
+    "bd_templates": ".gdlc/bd-templates.json",
+    "test_contract": ".gdlc/test-contract.json"
+  },
+  "primary_recipes": [
+    "just doctor",
+    "just checkpoint",
+    "just pipeline",
+    "just security-gate",
+    "just review-risk",
+    "just env-ci",
+    "just bd-pour-delivery",
+    "just bd-pour-release"
+  ]
+}

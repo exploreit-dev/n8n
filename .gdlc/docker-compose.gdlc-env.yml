@@ -1,0 +1,25 @@
+# GDLC Ephemeral Per-Change Clean Test & CI Environment (WS2)
+# Usage: COMPOSE_PROJECT_NAME="gdlc-<repo>-<sha>" docker compose -f .gdlc/docker-compose.gdlc-env.yml run --rm ci
+services:
+  ci:
+    build:
+      context: .
+      dockerfile: Dockerfile.gdlc
+    image: gdlc-hermetic-env:v1
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    environment:
+      GDLC_REQUIRE_SCANNERS: "1"
+    command: ["python3", ".gdlc/local_ci_agent.py", "--repo", "/workspace", "--no-write-receipt"]
+    security_opt:
+      - no-new-privileges:true
+
+  test:
+    image: gdlc-hermetic-env:v1
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    command: ["just", "test-all"]
+    security_opt:
+      - no-new-privileges:true

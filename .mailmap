@@ -1,0 +1,4 @@
+# GDLC Canonical Contributor Mailmap — exploreit-dev/n8n
+# Maps legacy/alias author emails to canonical org identities (wired via log.mailmap = true).
+# Format: Canonical Name <canonical@users.noreply.github.com> <alias@example.com>
+exploreit-dev <exploreit-dev@users.noreply.github.com>

@@ -1,0 +1,20 @@
+{
+  "schema": "gh.tenant_professional_slice_context.v1",
+  "version": "1.0.0",
+  "org": "exploreit-dev",
+  "repo": "n8n",
+  "feature_id": "F6-professional-slices",
+  "depends_on": [
+    "F5-sdd-dlc"
+  ],
+  "scale": "operator_personal",
+  "industry_classes": [
+    "technology_software",
+    "professional_business_services"
+  ],
+  "control_graph_level": 0,
+  "obligatory_s_tier_enforced": true,
+  "green": false,
+  "settles_goal": false,
+  "admits_stage_gate": false
+}

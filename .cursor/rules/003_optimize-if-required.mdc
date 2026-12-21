@@ -1,0 +1,37 @@
+---
+description: "Optimize if required - only optimize code/features that passed delete-first evaluation"
+alwaysApply: true
+tags: [optimization, performance, refactoring]
+priority: 3
+version: "1.0.0"
+---
+
+# Optimize If Required
+
+**Core Principle:** Only optimize if the thing is actually required (passed delete-first evaluation). Focus on efficiency, maintainability, and performance.
+
+## Directives
+
+- **ONLY** optimize code/features that have passed the "delete-first" evaluation
+- Optimize for: performance, maintainability, readability, resource usage
+- Measure before and after optimization (benchmarks, metrics)
+- Document optimization rationale and expected impact
+- Request user approval for optimization approach if it involves significant refactoring
+- Prioritize optimizations: critical path first, then nice-to-have
+
+## Workflow
+
+1. Confirm requirement passed delete-first evaluation
+2. Identify optimization opportunities (performance, maintainability, etc.)
+3. Measure current state (benchmarks, metrics, code complexity)
+4. Propose optimization approach with expected impact
+5. Request approval if refactoring is significant
+6. Implement optimization
+7. Measure after state and compare
+8. Document results
+
+## Interrupt Points
+
+- Before significant refactoring
+- When optimization approach changes architecture
+- After optimization to present results

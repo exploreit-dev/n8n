@@ -1,0 +1,46 @@
+# GDLC Hermetic Clean Test & CI Environment (WS2 — Zero Host Drift)
+# Pinned rootless image bundling Git >= 2.45 (Debian Trixie 2.47.3+), Python 3.12,
+# uv, just, bats, pre-commit, gitleaks, bandit, and standard security/hygiene tooling.
+FROM python:3.12-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/home/gdlc/.local/bin:/usr/local/bin:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash \
+      bats \
+      ca-certificates \
+      curl \
+      git \
+      jq \
+      openssh-client \
+      tar \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install pinned Python tooling (uv, pre-commit, pyyaml, pytest, pytest-cov, bandit)
+RUN pip install --no-cache-dir \
+      "uv==0.6.10" \
+      "pre-commit==4.1.0" \
+      "PyYAML==6.0.2" \
+      "pytest==8.3.5" \
+      "pytest-cov==6.0.0" \
+      "bandit==1.8.3"
+
+# Install pinned just & gitleaks binaries
+ARG JUST_VERSION=1.39.0
+ARG GITLEAKS_VERSION=8.24.0
+RUN curl -fsSL "https://github.com/casey/just/releases/download/${JUST_VERSION}/just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
+      | tar -xz -C /usr/local/bin just \
+    && curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+      | tar -xz -C /usr/local/bin gitleaks \
+    && chmod +x /usr/local/bin/just /usr/local/bin/gitleaks
+
+# Create non-root runtime user (UID/GID 65532)
+RUN groupadd -g 65532 gdlc && useradd -m -u 65532 -g 65532 -s /bin/bash gdlc
+WORKDIR /workspace
+USER 65532:65532
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD git --version && python3 --version && just --version && gitleaks version

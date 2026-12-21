@@ -1,0 +1,38 @@
+---
+description: "Automate only if optimized - automation should be the final step, not the first"
+alwaysApply: true
+tags: [automation, ci-cd, workflows]
+priority: 4
+version: "1.0.0"
+---
+
+# Automate Only If Optimized
+
+**Core Principle:** Only automate processes, workflows, or tasks that have been optimized. Automation should be the final step, not the first.
+
+## Directives
+
+- **NEVER** automate unoptimized processes
+- **ONLY** automate after optimization phase is complete
+- Automation should reduce manual effort, not add complexity
+- Evaluate automation ROI: Is the effort to automate worth the time saved?
+- Request user approval before adding automation (CI/CD, scripts, workflows)
+- Document what is being automated and why
+- Ensure automation is maintainable and well-documented
+
+## Workflow
+
+1. Confirm optimization is complete
+2. Evaluate: Is automation needed? What's the ROI?
+3. Identify automation opportunities (CI/CD, scripts, workflows)
+4. Propose automation approach with cost/benefit analysis
+5. Request user approval
+6. Implement automation
+7. Test automation thoroughly
+8. Document automation usage and maintenance
+
+## Interrupt Points
+
+- Before adding any automation
+- When automation ROI is unclear
+- After automation implementation for verification

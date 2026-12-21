@@ -1,0 +1,12 @@
+{
+  "schema": "gh.gdlc_release_contract.v1",
+  "contract_version": "1.1.0",
+  "versioning": "semver-2.0.0",
+  "commit_convention": "conventional-commits-1.0.0",
+  "changelog_generator": ".gdlc/changelog_gen.py",
+  "changelog_target": "CHANGES.md",
+  "require_local_ci_pass": true,
+  "require_sbom_fresh": true,
+  "tag_prefix": "v",
+  "supersedes_legacy_lanes": ["exploreit-sdlc:sdlc_v1:2", "exploreit-sdlc:sdlc_v1:4"]
+}

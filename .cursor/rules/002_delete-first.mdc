@@ -1,0 +1,37 @@
+---
+description: "Try delete first - evaluate if target is needed and can be removed without material or functional degradation"
+alwaysApply: true
+tags: [optimization, deletion, evaluation]
+priority: 2
+version: "1.0.0"
+---
+
+# Try Delete First
+
+**Core Principle:** Evaluate if a target thing is needed and can be removed without material or functional degradation. Confirm with user before removing existing things.
+
+## Directives
+
+- **BEFORE** adding new code, evaluate if existing code can be removed or simplified
+- **BEFORE** creating new features, evaluate if existing features can be removed
+- **BEFORE** adding dependencies, evaluate if existing dependencies can be removed
+- **ALWAYS** assess impact: Will removal cause material or functional degradation?
+- **ALWAYS** confirm with user before removing ANY existing code, features, or dependencies
+- Document what you're evaluating for removal and why
+- If removal is safe: Propose removal to user and wait for explicit confirmation before removing
+- If not safe or user rejects removal: Proceed to optimization/implementation phase
+
+## Workflow
+
+1. Identify target: What needs to be added/changed?
+2. Evaluate: Can existing code/features be removed instead?
+3. Assess Impact: Will removal cause degradation?
+4. If safe to remove: Present removal proposal to user
+5. Wait for user confirmation before removal
+6. If not safe or user rejects: Proceed to optimization phase
+
+## Interrupt Points
+
+- Before adding new code/features
+- When proposing removal of existing code
+- When identifying unused dependencies

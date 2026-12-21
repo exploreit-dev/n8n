@@ -1,0 +1,209 @@
+{
+  "schema": "gh.gdlc_bd_templates.v1.2",
+  "schema_notes": "v1.2 closes all 5 technical-to-bd administrative workstream mappings: adds test_pyramid_checklist, env_teardown_checklist, release_verification_checklist, review_security_checklist, release_formula_ref (mol-release-deploy), and 6 workstream templates (test_coverage_debt, env_drift, release_deploy, agent_context_sync, security_finding, risk_waiver). Binds law-spec Article V + GDLC ADR-0005 without inventing parallel sunset law.",
+  "supersedes": [
+    ".github/ISSUE_TEMPLATE/bug.yml",
+    ".github/ISSUE_TEMPLATE/feature.yml",
+    ".github/ISSUE_TEMPLATE/initiative.yml",
+    "scripts/init_org/templates/project/sdlc_v1/issues.json",
+    "scripts/init_org/templates/project/sdlc_v1/project.json",
+    "scripts/init_org/templates/project/sdlc_v1/labels.json"
+  ],
+  "tool": "bd",
+  "store": ".beads/",
+  "formula_ref": ".beads/formulas/mol-program-delivery.formula.json",
+  "release_formula_ref": ".beads/formulas/mol-release-deploy.formula.json",
+  "runbook_ref": "_runbooks/bd-program-contract-delivery.md",
+  "program_checklist": {
+    "authority": "gh PROGRAM contract items are the delivery checklist source of truth",
+    "fail_closed": "Do not close a delivery issue when program_id or contract_path is missing, or when acceptance is only vague prose TODOs that do not name contract checklist items",
+    "locate": {
+      "register": "_projects/PROGRAM_REGISTER.md",
+      "packs": "_workspace_distribution/programs/<program>/",
+      "program_md": "PROGRAM.md (program_id, binds_contract, *_contract_ref / gdlc_contract_ref)",
+      "contracts": "*_CONTRACT_*.json | GDLC_HEALTH_CONTRACT_v1.json | STATE_ARTEFACT_CONTRACT_v1.json | docs/contracts/<id>-*.md",
+      "gates": "GATE_MATRIX*.md | GATE_MATRIX*.json | WBS.md"
+    },
+    "required_issue_fields": [
+      "program_id",
+      "contract_path",
+      "contract_checklist_items",
+      "verifier_or_evidence_path"
+    ]
+  },
+  "test_pyramid_checklist": {
+    "when": "code_change | test_coverage_debt | program_delivery",
+    "authority": "GDLC WS1 Complete Test Build-Out",
+    "required_items": [
+      "unit_and_integration_tests_pass",
+      "coverage_floor_and_diff_coverage_met",
+      "contract_or_e2e_tests_verified_when_applicable",
+      "zero_unquarantined_test_flakes"
+    ],
+    "fail_closed": "Refuse close if test evidence or coverage delta is missing"
+  },
+  "env_teardown_checklist": {
+    "when": "merge_complete | env_drift | program_delivery",
+    "authority": "GDLC WS2 Clean On-Demand Test Environments",
+    "required_items": [
+      "verified_in_clean_or_pinned_env_matching_git_min_runtime_version",
+      "residual_containers_none",
+      "residual_volumes_none"
+    ],
+    "fail_closed": "Refuse close if ephemeral test containers or volumes are left dangling"
+  },
+  "release_verification_checklist": {
+    "when": "release_deploy | post_merge_delivery",
+    "authority": "GDLC WS3 Commit-to-Deployed Pipeline Consolidation (mol-release-deploy)",
+    "required_items": [
+      "immutable_artifact_digest_recorded",
+      "sbom_and_attestation_generated",
+      "staging_deploy_and_post_deploy_smoke_pass",
+      "rollback_target_and_procedure_verified"
+    ],
+    "fail_closed": "Refuse release close without artifact digest, SBOM, and post-deploy smoke PASS receipt"
+  },
+  "review_security_checklist": {
+    "when": "every_change | security_finding | program_delivery",
+    "authority": "GDLC WS5 Review & Security Gates on Every Change",
+    "required_items": [
+      "secret_scan_and_local_ci_17_checks_pass",
+      "sast_sca_checks_clean_or_waived_with_review_by",
+      "codeowners_or_second_opinion_review_recorded",
+      "refs_notes_gdlc_attestation_or_bd_task_trailer_bound"
+    ],
+    "fail_closed": "Refuse merge or closure if security/review evidence is absent"
+  },
+  "sunset_rigor": {
+    "when": "enhancement | risk_waiver | touches templates | touches contracts | retires or replaces a surface",
+    "authority": "law-spec AGENTS.md Article V; GDLC ADR-0005; Check sunset_anti_resurrection / .gdlc/sunset-ledger.json when present",
+    "required_checklist_items": [
+      "review_by_horizon (ISO date; silence sunsets)",
+      "no_resurrection_of_paths_in_sunset_ledger_or_scattered_retired_surfaces",
+      "named_renewal_or_sunset_decision_when_horizon_reached",
+      "cite_existing_sunset_SOP_or_ADR_path (do not invent parallel law)"
+    ],
+    "fail_closed": "Enhancement or risk_waiver close refused if review_by missing or if a retired surface is reintroduced without an accepted renewal decision"
+  },
+  "closure_checklist": {
+    "when": "merge_complete",
+    "authority": "pdm-liz reclaim conventions (linked worktree removal; never --force); conservative git policy (no force-push; no --no-verify)",
+    "required_steps": [
+      "confirm_pr_merged_on_base",
+      "list_related_worktrees (git worktree list)",
+      "remove_related_linked_worktrees (git worktree remove <path> — or pdm-liz reclaim when mutation_gate binds; never --force)",
+      "verify_ephemeral_test_containers_and_volumes_torn_down",
+      "delete_local_feature_branch after switching off it (git branch -d <branch>; use -D only with operator authority)",
+      "delete_remote_feature_branch if policy allows (git push origin --delete <branch>; never force-push)",
+      "record_cleanup_evidence_on_issue_close"
+    ],
+    "forbidden": [
+      "git push --force",
+      "git push --force-with-lease on protected base without operator authority",
+      "--no-verify / hook skip",
+      "leaving linked worktrees or ephemeral containers for merged feature branches"
+    ]
+  },
+  "templates": {
+    "bug": {
+      "type": "bug",
+      "default_priority": 1,
+      "labels": ["bug", "triage"],
+      "command": "bd create \"<summary>\" --type bug --priority 1 -l \"bug,triage\" -d \"Repro steps, expected vs actual, evidence\"",
+      "required_fields": ["repro_steps", "expected", "actual", "evidence"]
+    },
+    "feature": {
+      "type": "feature",
+      "default_priority": 2,
+      "labels": ["feature"],
+      "command": "bd create \"<summary>\" --type feature --priority 2 -l \"feature\" --acceptance \"PROGRAM checklist items from <contract_path>\" -d \"## Need\\n...\\n## PROGRAM checklist (SoT)\\n- program_id:\\n- contract_path:\\n- checklist:\\n  - [ ] <contract item>\\n## Falsifier\\n...\"",
+      "required_fields": ["user_need", "program_id", "contract_path", "acceptance_criteria", "falsifier"]
+    },
+    "initiative": {
+      "type": "epic",
+      "default_priority": 2,
+      "labels": ["initiative"],
+      "command": "bd create \"<summary>\" --type epic --priority 2 -l \"initiative\" -d \"## Objective\\n...\\n## PROGRAM checklist (SoT)\\n- program_id:\\n- contract_path:\\n- milestones mapped to contract items\\n## Verification gate\\n...\"",
+      "required_fields": ["objective", "program_id", "contract_path", "milestones", "verification_gate"]
+    },
+    "gdlc_defect": {
+      "type": "task",
+      "default_priority": 1,
+      "labels": ["pkg:git-lifecycle", "defect"],
+      "command": "bd create \"<summary>\" --type task --priority 1 -l \"pkg:git-lifecycle,defect\" -d \"## Root cause\\n...\\n## Remediation\\n...\\n## PROGRAM checklist (SoT)\\n- program_id: PROG-GIT-LIFECYCLE-v2\\n- contract_path: _workspace_distribution/programs/git-lifecycle/GDLC_HEALTH_CONTRACT_v1.json\\n- checklist item ids:\\n## Verifier\\n...\"",
+      "required_fields": ["root_cause", "remediation", "program_id", "contract_path", "verifier_command"]
+    },
+    "program_delivery": {
+      "type": "task",
+      "default_priority": 2,
+      "labels": ["program-delivery"],
+      "command": "bd create \"<summary>\" --type task --priority 2 -l \"program-delivery\" --acceptance \"All named contract, test/env, review/security, and closure items PASS with evidence\" -d \"## PROGRAM checklist (SoT — not prose TODOs)\\n- program_id: <from PROGRAM.md / register>\\n- contract_path: <absolute or vault-relative contract file>\\n- checklist:\\n  - [ ] <item copied from contract / GATE_MATRIX / WBS>\\n## Test & Clean Env Evidence (WS1/WS2)\\n- verifier_or_evidence_path:\\n## Review & Security Attestation (WS5)\\n- refs_notes_gdlc_sha:\\n## Merge-complete closure (required)\\n- [ ] PR merged\\n- [ ] related worktree(s) & ephemeral containers removed\\n- [ ] local feature branch deleted\\n- [ ] remote feature branch deleted if policy allows\\n- [ ] no force-push; hooks not skipped\"",
+      "required_fields": ["program_id", "contract_path", "contract_checklist_items", "verifier_or_evidence_path", "review_security_attestation", "merge_closure"],
+      "binds": ["program_checklist", "test_pyramid_checklist", "env_teardown_checklist", "review_security_checklist", "closure_checklist"]
+    },
+    "enhancement": {
+      "type": "feature",
+      "default_priority": 2,
+      "labels": ["enhancement", "sunset-rigor"],
+      "command": "bd create \"<summary>\" --type feature --priority 2 -l \"enhancement,sunset-rigor\" --acceptance \"Contract checklist + sunset rigor complete\" -d \"## Enhancement\\n...\\n## PROGRAM checklist (SoT)\\n- program_id:\\n- contract_path:\\n- checklist:\\n  - [ ] <contract item>\\n## Sunset rigor (Article V — required)\\n- review_by: YYYY-MM-DD\\n- [ ] no resurrection of retired surfaces (cite sunset ledger / scattered retired paths)\\n- [ ] renewal or sunset decision named when horizon reached\\n- [ ] cite existing sunset ADR/SOP path (no parallel law)\\n## Merge-complete closure (required)\\n- [ ] PR merged\\n- [ ] related worktree(s) & ephemeral containers removed\\n- [ ] local (+ remote if allowed) feature branch cleaned up\"",
+      "required_fields": ["program_id", "contract_path", "contract_checklist_items", "review_by", "sunset_checklist", "merge_closure"],
+      "binds": ["program_checklist", "sunset_rigor", "closure_checklist"]
+    },
+    "merge_closure": {
+      "type": "chore",
+      "default_priority": 2,
+      "labels": ["merge-closure", "hygiene"],
+      "command": "bd create \"Merge closure: <branch>\" --type chore --priority 2 -l \"merge-closure,hygiene\" -d \"## Merge-complete closure\\n- base_branch:\\n- feature_branch:\\n- pr_url_or_id:\\n- [ ] confirm merged\\n- [ ] git worktree list -> remove related linked worktrees (never --force)\\n- [ ] ephemeral test containers & volumes torn down\\n- [ ] delete local feature branch\\n- [ ] delete remote feature branch if policy allows\\n- [ ] no force-push; no --no-verify\\n## Evidence\\n- commands_run:\\n- residual_worktrees: none|list\\n- residual_containers: none|list\"",
+      "required_fields": ["feature_branch", "pr_merged", "worktrees_removed", "env_torn_down", "local_branch_deleted", "remote_branch_policy"],
+      "binds": ["closure_checklist", "env_teardown_checklist"]
+    },
+    "test_coverage_debt": {
+      "type": "task",
+      "default_priority": 1,
+      "labels": ["test-gap", "coverage-ratchet"],
+      "command": "bd create \"Test gap: <module_or_tier>\" --type task --priority 1 -l \"test-gap,coverage-ratchet\" --acceptance \"Test tier added & coverage floor PASS\" -d \"## Test Pyramid Gap (WS1)\\n- missing_tier: unit|integration|contract|e2e|fuzz|mutation\\n- current_coverage_pct:\\n- target_coverage_pct:\\n- flake_id_if_quarantined:\\n## Verifier\\n- test_command:\"",
+      "required_fields": ["missing_tier", "current_coverage_pct", "target_coverage_pct", "test_command"],
+      "binds": ["test_pyramid_checklist"]
+    },
+    "env_drift": {
+      "type": "task",
+      "default_priority": 1,
+      "labels": ["env-drift", "host-parity"],
+      "command": "bd create \"Env drift: <tool_or_runtime>\" --type task --priority 1 -l \"env-drift,host-parity\" --acceptance \"Runtime matches pinned floor & clean env PASS\" -d \"## Environment Drift (WS2)\\n- affected_host_or_container:\\n- actual_version:\\n- required_floor_version:\\n- remediation_command:\\n## Clean Env Verification\\n- verifier_command:\"",
+      "required_fields": ["affected_host_or_container", "actual_version", "required_floor_version", "remediation_command"],
+      "binds": ["env_teardown_checklist"]
+    },
+    "release_deploy": {
+      "type": "task",
+      "default_priority": 1,
+      "labels": ["release-deploy", "ws3-pipeline"],
+      "command": "bd create \"Release deploy: <version>\" --type task --priority 1 -l \"release-deploy,ws3-pipeline\" --acceptance \"Artifact built, SBOM generated, staging smoke PASS, prod promoted or rolled back\" -d \"## Release Delivery (WS3 — mol-release-deploy)\\n- release_version:\\n- artifact_digest:\\n- sbom_path:\\n- staging_smoke_receipt:\\n- rollback_target:\\n## PROGRAM checklist (SoT)\\n- program_id:\\n- contract_path:\"",
+      "required_fields": ["release_version", "artifact_digest", "sbom_path", "staging_smoke_receipt", "rollback_target", "program_id", "contract_path"],
+      "binds": ["program_checklist", "release_verification_checklist"]
+    },
+    "agent_context_sync": {
+      "type": "task",
+      "default_priority": 2,
+      "labels": ["agent-context", "skills-plugins"],
+      "command": "bd create \"Agent context sync: <surface_or_skill>\" --type task --priority 2 -l \"agent-context,skills-plugins\" --acceptance \"Canonical instructions, skills, plugins, and patterns synced with zero dead refs\" -d \"## Agent Context & Tooling (WS4)\\n- surfaces: AGENTS.md|CLAUDE.md|.cursor/rules|llms.txt|.agents/skills|.mcp.json\\n- pattern_or_skill_id:\\n- review_by: YYYY-MM-DD\\n## PROGRAM checklist (SoT)\\n- program_id:\\n- contract_path:\"",
+      "required_fields": ["surfaces", "pattern_or_skill_id", "review_by", "program_id", "contract_path"],
+      "binds": ["program_checklist", "sunset_rigor"]
+    },
+    "security_finding": {
+      "type": "bug",
+      "default_priority": 0,
+      "labels": ["security-finding", "cve-triage"],
+      "command": "bd create \"Security finding: <scanner_and_id>\" --type bug --priority 0 -l \"security-finding,cve-triage\" --acceptance \"Finding remediated & scanner re-run PASS\" -d \"## Security Finding (WS5)\\n- scanner: gitleaks|semgrep|trivy|osv-scanner|fsck|manual\\n- severity: CRITICAL|HIGH|MEDIUM|LOW\\n- affected_path_or_pkg:\\n- sla_due_by: YYYY-MM-DD\\n- remediation_or_waiver_id:\\n## Verifier\\n- scanner_command:\"",
+      "required_fields": ["scanner", "severity", "affected_path_or_pkg", "sla_due_by", "scanner_command"],
+      "binds": ["review_security_checklist"]
+    },
+    "risk_waiver": {
+      "type": "chore",
+      "default_priority": 1,
+      "labels": ["risk-waiver", "sunset-rigor"],
+      "command": "bd create \"Risk waiver: <finding_id>\" --type chore --priority 1 -l \"risk-waiver,sunset-rigor\" --acceptance \"Compensating control active & review_by horizon enforced\" -d \"## Temporary Risk Waiver (WS5 + Article V Sunset)\\n- finding_id:\\n- compensating_control:\\n- approver:\\n- review_by: YYYY-MM-DD (mandatory; silence expires waiver)\\n- renewal_or_remediation_plan:\"",
+      "required_fields": ["finding_id", "compensating_control", "approver", "review_by", "renewal_or_remediation_plan"],
+      "binds": ["sunset_rigor"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "gh.gdlc_mcp_manifest.v1",
+  "repo": "exploreit-dev/n8n",
+  "policy": "All shared MCP servers and agent plugins MUST be pinned by version/package digest and carry zero plaintext secrets in tracked files.",
+  "servers": {},
+  "skills_dir": ".agents/skills/"
+}

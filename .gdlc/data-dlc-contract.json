@@ -1,0 +1,46 @@
+{
+  "schema": "gh.gdlc_data_dlc_contract.v1",
+  "spec_ref": "SPEC-GDLC-DATA-DLC-ADLC-CLOSED-LOOP-v1",
+  "repo": "exploreit-dev/n8n",
+  "medallion_zones": {
+    "raw": "data/raw",
+    "staged": "data/staged",
+    "curated": "data/curated",
+    "datasets": "data/datasets",
+    "experiments": "data/experiments"
+  },
+  "disciplines": {
+    "crud": {
+      "schema_standard": "JSON Schema 2020-12 / Pydantic / SQL migrations",
+      "idempotent_upserts": true,
+      "soft_delete_tombstones": true
+    },
+    "etl": {
+      "stages": ["extract", "validate", "transform", "load", "quality_gate"],
+      "deterministic_replay": true,
+      "quarantine_malformed": true
+    },
+    "warehouse": {
+      "day0_local_engine": "duckdb_parquet_sqlite",
+      "w2_lakehouse_seam": "iceberg_delta_postgres",
+      "git_binary_policy": "commit_sha256_manifests_gitignore_large_blobs"
+    }
+  },
+  "adlc_closed_loop": {
+    "enabled": true,
+    "stages": ["data_ingest", "feature_dataset_split", "ml_llm_multimodal_train", "tevv_eval", "promotion_feedback"],
+    "required_run_provenance": ["dataset_sha256", "schema_version", "model_base_id", "hyperparams_sha256", "tevv_eval_receipt"],
+    "tevv_contract_ref": "docs/adlc/AI_LIFECYCLE_TEVV.md",
+    "green_requires_tevv_and_operator_gate": true
+  },
+  "pii_policy": {
+    "tiers": ["public", "internal", "confidential", "restricted_pii"],
+    "default_classification": "internal",
+    "scrub_before_staged": true
+  },
+  "sunset_policy": {
+    "ledger": ".gdlc/sunset-ledger.json",
+    "anti_resurrection_check": "sunset_anti_resurrection",
+    "retire_command": "just sunset <path> <reason>"
+  }
+}

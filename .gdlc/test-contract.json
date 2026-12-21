@@ -1,0 +1,14 @@
+{
+  "schema": "gh.gdlc_test_contract.v1",
+  "repo": "exploreit-dev/n8n",
+  "required_tiers": [
+    "unit",
+    "integration",
+    "contract",
+    "e2e"
+  ],
+  "coverage_floor_pct": 90,
+  "diff_coverage_floor_pct": 95,
+  "flake_quarantine_path": ".gdlc/flake-quarantine.json",
+  "runner_recipe": "just test-all"
+}

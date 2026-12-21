@@ -1,0 +1,22 @@
+# Gitleaks configuration for secret detection
+title = "Gitleaks Secret Detection"
+
+[extend]
+# Use default rules
+useDefault = true
+
+# Paths and regexes to exclude
+[allowlist]
+description = "Allow list for known false positives"
+paths = [
+  '''\.secrets\.baseline''',
+  '''\.gitleaks\.toml''',
+  '''CHANGELOG\.md''',
+  '''docs/.*''',
+  '''\.agent/PROJECT_LINEAGE\.json''',
+]
+regexes = [
+  '''example.*key''',
+  '''test.*secret''',
+  '''sample.*password''',
+]

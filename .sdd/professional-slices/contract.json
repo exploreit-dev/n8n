@@ -1,0 +1,132 @@
+{
+  "schema": "gh.professional_slices_contract.v1",
+  "contract_id": "PS-PDM-BOOTSTRAP-001",
+  "contract_version": "2.2.0",
+  "effective_utc": "2026-11-27T17:00:00Z",
+  "program_ref": "_workspace_distribution/programs/professional-slices/PROGRAM.md",
+  "pack_root": "_workspace_distribution/programs/professional-slices/",
+  "canonical_bok_root": "_roles/program/professional-slices-v1/",
+  "domain_registry_ref": "_workspace_distribution/domain_enablement_registry.v1.yaml",
+  "required_delivery_defects_ref": "_workspace_distribution/programs/professional-slices/DEFECTS_AND_DELIVERY_TASKS.yaml",
+  "depends_on_programs": [
+    "program.sdd_lifecycle",
+    "program.git_lifecycle"
+  ],
+  "distribution_feature": {
+    "id": "F6",
+    "feature_id": "F6-professional-slices",
+    "depends_on": [
+      "F5-sdd-dlc"
+    ],
+    "manifest_ref": "_workspace_distribution/packs/programs/assets/bootstrap-distribution/MANIFEST.json"
+  },
+  "pack_manifest": [
+    "00-INDEX.md",
+    "PROGRAM.md",
+    "SPEC.md",
+    "specs/SPEC-obligatory-s-and-a-corporate-substrates.md",
+    "specs/SPEC-maturity-and-precision-grading.md",
+    "PROTOCOL.md",
+    "GATE_MATRIX.md",
+    "VALUE_CASE.md",
+    "VALUE_EVAL_CARDS.json",
+    "CRIT_CARD_professional_slices_v1.md",
+    "HYDRATE_MAP.json",
+    "DEFECTS_AND_DELIVERY_TASKS.yaml",
+    "CONTRACT_MICROEXPERIMENT.md",
+    "CONTRIBUTING_LAW.md",
+    "OBJECTIVE_INTAKE.md",
+    "PROFESSIONAL_SLICES_CONTRACT_v1.json",
+    "TENANT_CONTEXT_MATRIX.v1.yaml",
+    "adrs/ADR-0001-professional-slices-scale-industry-orchestration-and-f6.md",
+    "pipelines/PROFESSIONAL_SLICES_ORCHESTRATION_DAG.md",
+    "sops/SOP-professional-slices-tenant-apply.md",
+    "slices/PROFESSIONAL_SLICES_BINDINGS.yaml",
+    "slices/PROFESSIONAL_SLICES_BINDINGS.json",
+    "scripts/ps_spec_struct_enforcer.py",
+    "scripts/resolve_tenant_slices.py",
+    "scripts/verify_professional_slices_pack.py",
+    "tests/python/test_professional_slices_pack.py"
+  ],
+  "sunset_scattered_paths": [
+    "_workspace_distribution/programs/professional-slices/scripts/legacy_stub_grader.py"
+  ],
+  "managed_program_scripts": {
+    "ps_spec_struct_enforcer": "_workspace_distribution/programs/professional-slices/scripts/ps_spec_struct_enforcer.py",
+    "resolve_tenant_slices": "_workspace_distribution/programs/professional-slices/scripts/resolve_tenant_slices.py",
+    "verify_professional_slices_pack": "_workspace_distribution/programs/professional-slices/scripts/verify_professional_slices_pack.py",
+    "remediate_slice_program_wiring": "_roles/program/professional-slices-v1/scripts/remediate_slice_program_wiring.py"
+  },
+  "lifecycle_stage_policy": {
+    "required_stages": [
+      "day0_bootstrap",
+      "dayn_observe",
+      "dayn_reconcile",
+      "dayn_verify",
+      "sunset_retire"
+    ],
+    "sunset_ledger_path": ".sdd/professional-slices/sunset-ledger.json",
+    "anti_resurrection_enforced": true,
+    "obligatory_s_tier_sunset_requires_override": true,
+    "drift_states": [
+      "CONFORMANT",
+      "TENANT_EVOLVED",
+      "SUNSETTED"
+    ]
+  },
+  "scale_profiles": {
+    "global_100": {
+      "label": "Global 100",
+      "scale_weight": 1.0,
+      "required_universal_grades": ["S", "A", "B", "C"],
+      "obligatory_grades": ["S", "A"],
+      "max_control_graph_level": 5
+    },
+    "global_500": {
+      "label": "Global 500",
+      "scale_weight": 0.9,
+      "required_universal_grades": ["S", "A", "B"],
+      "obligatory_grades": ["S", "A"],
+      "max_control_graph_level": 5
+    },
+    "global_1000": {
+      "label": "Global 1,000",
+      "scale_weight": 0.75,
+      "required_universal_grades": ["S", "A"],
+      "obligatory_grades": ["S"],
+      "max_control_graph_level": 4
+    },
+    "global_10000": {
+      "label": "Global 10,000",
+      "scale_weight": 0.6,
+      "required_universal_grades": ["S"],
+      "obligatory_grades": ["S"],
+      "max_control_graph_level": 3
+    },
+    "operator_personal": {
+      "label": "Operator Personal (Attenuated)",
+      "scale_weight": 0.4,
+      "required_universal_grades": ["S", "A"],
+      "obligatory_grades": ["S"],
+      "max_control_graph_level": 2
+    }
+  },
+  "control_graph_attenuation": {
+    "0": 1.0,
+    "1": 0.95,
+    "2": 0.85,
+    "3": 0.7,
+    "4": 0.55,
+    "5": 0.4
+  },
+  "mechanical_depth_levels": {
+    "L0": "Absent or prose stub only; no BoK lanes/standards or SEF falsifiers",
+    "L1": "BoK hydrated in slices.hydrated.v1.yaml (lanes, disciplines, standards)",
+    "L2": "SEF systems, evals, and falsifiers defined in slices.systems_evals.v1.yaml",
+    "L3": "SDD-DLC bound (derives_from, pdm.program_wiring.v1 frontmatter, PROFESSIONAL_SLICES_BINDINGS.yaml)",
+    "L4": "Tenant-context orchestrated via resolve_tenant_slices.py and distributable via signed Feature F6-professional-slices"
+  },
+  "green": false,
+  "settles_goal": false,
+  "admits_stage_gate": false
+}

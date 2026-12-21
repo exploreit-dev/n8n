@@ -1,0 +1,69 @@
+{
+  "schema": "gh.sdd_tenant_contract.v1",
+  "contract_id": "SDD-PDM-BOOTSTRAP-001",
+  "contract_version": "1.0.0",
+  "org": "exploreit-dev",
+  "repo": "n8n",
+  "feature_id": "F5-sdd-dlc",
+  "depends_on": [
+    "F4-gdlc-local-ci"
+  ],
+  "generator_may_not_self_pass": true,
+  "derivation_policy": {
+    "root_prefix": "axiom:",
+    "acyclic_dag_required": true,
+    "no_downward_derivation": true,
+    "kind_precedence": [
+      "doctrine",
+      "program",
+      "spec",
+      "contract",
+      "protocol",
+      "sop",
+      "std",
+      "rule",
+      "skill",
+      "plan"
+    ],
+    "required_spec_sections": [
+      "Problem",
+      "Acceptance Criteria",
+      "Contract Surface",
+      "Verification"
+    ],
+    "acceptance_criteria_prefix": "AC-",
+    "contract_surface_prefix": "SURF-"
+  },
+  "change_tier_policy": {
+    "structural_plus_tiers": [
+      "Structural",
+      "Constitutional"
+    ],
+    "constitutional_markers": [
+      ".sdd/",
+      ".gdlc/",
+      "security/",
+      "auth/",
+      "migrations/",
+      "MANIFEST.json",
+      "FEATURE.json",
+      "SDD_DLC_CONTRACT",
+      "GDLC_HEALTH_CONTRACT"
+    ],
+    "structural_markers": [
+      "docs/sdd/",
+      "contracts/",
+      "schemas/",
+      "openapi",
+      "api/",
+      "SPEC.md",
+      "PROGRAM.md",
+      ".github/",
+      "Dockerfile",
+      "justfile"
+    ]
+  },
+  "green": false,
+  "settles_goal": false,
+  "admits_stage_gate": false
+}

@@ -1,0 +1,16 @@
+# DATA-DLC git binary policy: commit SHA-256 manifests/cards/receipts, gitignore large blobs
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.db
+*.arrow
+*.feather
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.gguf
+*.ckpt
